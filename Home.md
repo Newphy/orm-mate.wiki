@@ -47,15 +47,13 @@ ORM伴侣的目的就是简化开发人员的工作量，尽量做到零配置
 EntityDao可根据操作的实体类型进行注入，且不需要在配置文件中进行配置
 ```
 @Service
-public class AttestServiceImpl implements AttestService {
+public class UserServiceImpl implements UserService {
 
-    @Autowired
-    private EntityDao<Attest> attestDao;
     @Autowired
     private EntityDao<User> userDao;
 
-    @Override public void save(Attest attest) {
-        attestDao.save(attest);
+    @Override public void save(User user) {
+        userDao.save(user);
     }
 }
 ```
