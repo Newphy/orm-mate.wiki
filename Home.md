@@ -119,8 +119,8 @@ PageRequest pageable = new PageRequest(0, 10, PageMode.INFINITE);
 int count = userDao.countBy("name", "张飞");
 ```
 
-### 查询器的使用
-EntityQuery查询器可用于稍复杂查询场景，
+### 查询器EntityQuery的使用
+可由EntityDao.query()创建查询器用于稍复杂查询场景
 ```
 // 采用链式调用风格
 List<User> list = userDao.query()
@@ -223,4 +223,36 @@ User user = userDao.query()
 int count = userDao.query()
 	.eq("level", 3)
 	.count();
+```
+
+### 更新器EntityUpdate的使用
+可由EntityDao.update()创建更新器用于稍复杂更新场景
+```
+// set为设置属性值
+int c = userDao.update()
+	.set("status", 1)
+	.eq("gender", 1)
+	.eq("status", 2)
+	.ge("level", 1)
+	.update();
+
+// UpdateTemplate中setter为set操作，QueryTemplate中的setter为where操作
+int c = userDao.update().updateTemplate(new UpdateTemplate<User>() {
+	@Override 
+	public void process(User template) {
+		template.setLevel(2);
+		template.setRemark("活动升级");
+	}
+}).queryTemplate(new QueryTemplate<User>() {
+	@Override 
+	public void process(User template) {
+		template.setGender(1);
+		template.setStatus(2);
+	}
+}).update();
+
+// 乐观锁更新，同样更新失败会抛异常
+int c = userDao.update().
+	set("level", 2)
+	.updateOptimistic(user.getId(), user.getVersion());
 ```
